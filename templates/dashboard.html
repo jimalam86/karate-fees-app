@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - Karate Fees App</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .student-thumb {
+      width: 40px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+  {% include 'navbar.html' %}
+
+  <div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2>Dashboard</h2>
+      <a href="{{ url_for('add_student') }}" class="btn btn-primary">+ Add Student</a>
+    </div>
+
+    <div class="alert alert-info">
+      <strong>Total Overdue:</strong> ₹{{ total_overdue }}
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <table class="table table-striped align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>Photo</th>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Age</th>
+              <th>Grade</th>
+              <th>Contact</th>
+              <th>Status</th>
+              <th>Outstanding</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in students %}
+              {% set student = s.student %}
+              <tr>
+                <td>
+                  {% set pf = student.photo or '' %}
+                  {% if pf %}
+                    {% set file_in_static = pf if pf.startswith('uploads/') else 'uploads/' ~ pf %}
+                    <img src="{{ url_for('static', filename=file_in_static) }}" class="student-thumb" alt="Photo">
+                  {% else %}
+                    <img src="{{ url_for('static', filename='default_profile.png') }}" class="student-thumb" alt="Default">
+                  {% endif %}
+                </td>
+                <td>{{ student.user_id }}</td>
+                <td>{{ student.name }}</td>
+                <td>
+                  {% if student.dob %}
+                    {{ student.dob | age }}
+                  {% else %}
+                    N/A
+                  {% endif %}
+                </td>
+                <td>{{ student.grade or 'N/A' }}</td>
+                <td>{{ student.contact or 'N/A' }}</td>
+                <td>
+                  <span class="badge 
+                    {% if student.status == 'active' %} bg-success 
+                    {% elif student.status == 'expire_soon' %} bg-warning text-dark
+                    {% elif student.status == 'expired' %} bg-danger 
+                    {% else %} bg-secondary {% endif %}">
+                    {{ student.status.replace('_',' ') | capitalize }}
+                  </span>
+                </td>
+                <td>₹{{ s.outstanding }}</td>
+                <td class="d-flex gap-2">
+                  <a href="{{ url_for('student_details', student_id=student.id) }}" class="btn btn-sm btn-outline-info">Details</a>
+                  <a href="{{ url_for('student_fees', student_id=student.id) }}" class="btn btn-sm btn-outline-primary">Fees</a>
+                  <a href="{{ url_for('pay_fee', student_id=student.id) }}" class="btn btn-sm btn-success">Pay</a>
+                  <a href="{{ url_for('student_edit', student_id=student.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

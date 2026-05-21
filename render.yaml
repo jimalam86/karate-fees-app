@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: karate-fees-app
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn karate_fees:app

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pay Fee - {{ student.name }}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-3">
+  {% include 'navbar.html' %}
+
+  <div class="container my-4" style="max-width:640px;">
+    <h2>Pay Fee — {{ student.name }} ({{ student.user_id }})</h2>
+
+    <form method="post" class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Month</label>
+        <select name="month" class="form-select" required>
+          {% for m in months %}
+            <option value="{{ m }}" {% if loop.index == today.month %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Year</label>
+        <select name="year" class="form-select" required>
+          {% for y in years %}
+            <option value="{{ y }}" {% if y == today.year %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Paid On</label>
+        <input type="date" name="paid_on" class="form-control" value="{{ today.strftime('%Y-%m-%d') }}">
+      </div>
+
+      <div class="col-md-12">
+        <div class="alert alert-info">
+          Amount: ₹{{ '%.2f'|format(student.monthly_fee) }} (auto-applied).  
+          <small>Note: **Green** if paid on/before 9th, otherwise it still shows **Red** by rule.</small>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <button class="btn btn-success" type="submit">Mark Paid</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('dashboard') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
